@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Smart Library System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Prompt',sans-serif;
+}
+
+body{
+background:#fff7f0;
+color:#333;
+}
+
+header{
+background:linear-gradient(135deg,#ff7a00,#ff9f43);
+padding:20px;
+color:white;
+border-bottom-left-radius:25px;
+border-bottom-right-radius:25px;
+box-shadow:0 5px 20px rgba(0,0,0,.1);
+position:sticky;
+top:0;
+z-index:999;
+}
+
+header h1{
+font-size:24px;
+}
+
+header p{
+font-size:14px;
+opacity:.9;
+margin-top:5px;
+}
+
+.container{
+width:100%;
+max-width:1200px;
+margin:auto;
+padding:15px;
+}
+
+.screen{
+display:none;
+animation:fade .3s ease;
+}
+
+.active{
+display:block;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(10px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+gap:15px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:22px;
+box-shadow:0 8px 20px rgba(0,0,0,.08);
+margin-bottom:15px;
+position:relative;
+overflow:hidden;
+}
+
+.card::before{
+content:'';
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:5px;
+background:linear-gradient(to right,#ff7a00,#ffb347);
+}
+
+.card h2{
+color:#ff7a00;
+margin-bottom:15px;
+font-size:20px;
+}
+
+.btn{
+width:100%;
+padding:14px;
+border:none;
+border-radius:16px;
+background:#ff7a00;
+color:white;
+font-size:15px;
+cursor:pointer;
+margin-top:10px;
+transition:.3s;
+}
+
+.btn:hover{
+background:#ff5c00;
+}
+
+.back-btn{
+background:#ddd;
+color:#333;
+}
+
+input,
+select{
+width:100%;
+padding:14px;
+border:none;
+border-radius:14px;
+background:#fff2e7;
+margin-top:10px;
+font-size:15px;
+}
+
+.info{
+background:#fff3e8;
+padding:14px;
+border-radius:15px;
+margin-top:15px;
+font-size:14px;
+}
+
+.center{
+text-align:center;
+padding:20px;
+}
+
+.big-icon{
+font-size:60px;
+margin-bottom:10px;
+}
+
+#reader,
+#registerReader,
+#gateReader{
+width:100%;
+margin-top:15px;
+border-radius:20px;
+overflow:hidden;
+}
+
+.book,
+.history-item,
+.online-user{
+background:#fff3e8;
+padding:14px;
+border-radius:15px;
+margin-bottom:10px;
+}
+
+.status-online{
+color:green;
+font-weight:bold;
+}
+
+.status-offline{
+color:red;
+font-weight:bold;
+}
+
+.stat{
+background:#fff3e8;
+padding:20px;
+border-radius:20px;
+text-align:center;
+}
+
+.stat h1{
+font-size:30px;
+color:#ff7a00;
+}
+
+.mobile-nav{
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+background:white;
+display:flex;
+justify-content:space-around;
+padding:10px;
+box-shadow:0 -5px 15px rgba(0,0,0,.1);
+}
+
+.mobile-nav button{
+background:none;
+border:none;
+font-size:14px;
+color:#ff7a00;
+font-weight:bold;
+}
+
+footer{
+height:80px;
+}
+
+@media(max-width:768px){
+
+header h1{
+font-size:20px;
+}
+
+.card{
+padding:15px;
+}
+
+.btn{
+font-size:14px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>📚 Smart Library System</h1>
+<p>ระบบห้องสมุดอัจฉริยะ</p>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+
+<div id="loginScreen" class="screen active">
+
+<div class="center">
+
+<div class="big-icon">📖</div>
+
+<h2>เข้าสู่ระบบ</h2>
+
+</div>
+
+<div class="card">
+
+<h2>🔐 Login</h2>
+
+<input
+type="text"
+id="studentId"
+placeholder="รหัสนักศึกษา 11 หลัก"
+>
+
+<input
+type="password"
+id="citizenId"
+placeholder="เลขบัตรประชาชน"
+>
+
+<button class="btn" onclick="login()">
+เข้าสู่ระบบ
+</button>
+
+<button class="btn" onclick="startQR('loginQR')">
+📷 สแกน QR เข้าใช้งาน
+</button>
+
+<button class="btn" onclick="showScreen('registerScreen')">
+📝 ลงทะเบียน
+</button>
+
+<div class="info" id="loginInfo">
+กรุณาเข้าสู่ระบบ
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>📷 สแกน QR</h2>
+
+<div id="reader"></div>
+
+</div>
+
+</div>
+
+<!-- REGISTER -->
+
+<div id="registerScreen" class="screen">
+
+<div class="center">
+
+<div class="big-icon">🪪</div>
+
+<h2>ลงทะเบียนผู้ใช้งาน</h2>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+
+<h2>📷 สแกน QR นักศึกษา</h2>
+
+<button class="btn" onclick="startRegisterQR()">
+เปิดกล้องสแกน QR
+</button>
+
+<div id="registerReader"></div>
+
+<div class="info" id="qrResult">
+ยังไม่ได้สแกน QR
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>📝 ข้อมูลนักศึกษา</h2>
+
+<input type="text" id="regName" placeholder="ชื่อ-นามสกุล">
+
+<select id="regLevel">
+<option value="">เลือกระดับชั้น</option>
+<option>ปวช 1</option>
+<option>ปวช 2</option>
+<option>ปวช 3</option>
+<option>ปวส 1</option>
+<option>ปวส 2</option>
+</select>
+
+<select id="regMajor">
+
+<option value="">เลือกแผนก</option>
+
+<option>ช่างเทคนิคคอมพิวเตอร์</option>
+<option>ช่างไฟฟ้า</option>
+<option>ช่างเชื่อม</option>
+<option>ช่างกล</option>
+<option>ช่างยนต์</option>
+<option>การบัญชี</option>
+<option>การโรงแรม</option>
+<option>ไอที</option>
+<option>ไฟฟ้า</option>
+<option>อาหาร</option>
+<option>การตลาด</option>
+
+</select>
+
+<input
+type="text"
+id="regStudentId"
+placeholder="รหัสนักศึกษา"
+>
+
+<input
+type="password"
+id="regCitizenId"
+placeholder="เลขบัตรประชาชน"
+>
+
+<button class="btn" onclick="registerStudent()">
+💾 บันทึกข้อมูล
+</button>
+
+<button class="btn back-btn" onclick="showScreen('loginScreen')">
+⬅️ กลับหน้า Login
+</button>
+
+<div class="info" id="registerInfo">
+กรอกข้อมูลให้ครบ
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- LIBRARY -->
+
+<div id="libraryScreen" class="screen">
+
+<div class="grid">
+
+<div class="card">
+
+<h2>🚪 สแกนเข้า / ออก ห้องสมุด</h2>
+
+<button class="btn" onclick="startQR('gateScan')">
+📷 สแกน QR เข้าออก
+</button>
+
+<div id="gateReader"></div>
+
+<div class="info" id="gateInfo">
+รอสแกน...
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>📖 ยืมหนังสือ</h2>
+
+<button class="btn" onclick="startQR('borrowBook')">
+สแกน QR หนังสือ
+</button>
+
+<div class="info" id="borrowInfo">
+รอสแกนหนังสือ...
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>📚 คืนหนังสือ</h2>
+
+<button class="btn" onclick="startQR('returnBook')">
+สแกน QR คืนหนังสือ
+</button>
+
+<div class="info" id="returnInfo">
+รอสแกนคืนหนังสือ...
+</div>
+
+</div>
+
+</div>
+
+<div class="grid">
+
+<div class="stat">
+<h1 id="onlineCount">0</h1>
+<p>ออนไลน์</p>
+</div>
+
+<div class="stat">
+<h1 id="borrowCount">0</h1>
+<p>ยืมหนังสือ</p>
+</div>
+
+<div class="stat">
+<h1 id="returnCount">0</h1>
+<p>คืนหนังสือ</p>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>🟢 ผู้ใช้งานในห้องสมุด</h2>
+
+<div id="onlineUsers"></div>
+
+</div>
+
+<div class="card">
+
+<h2>📚 รายการหนังสือ</h2>
+
+<div id="bookList"></div>
+
+</div>
+
+<div class="card">
+
+<h2>📊 สถิติรายเดือน</h2>
+
+<canvas id="chart"></canvas>
+
+</div>
+
+<div class="card">
+
+<h2>🕒 ประวัติทั้งหมด</h2>
+
+<button class="btn" onclick="exportExcel()">
+📥 Export Excel
+</button>
+
+<div id="history"></div>
+
+</div>
+
+</div>
+
+<footer></footer>
+
+<div class="mobile-nav">
+
+<button onclick="showScreen('libraryScreen')">
+🏠 หน้าแรก
+</button>
+
+<button onclick="exportExcel()">
+📊 Export
+</button>
+
+<button onclick="logout()">
+🚪 Logout
+</button>
+
+</div>
+
+<script>
+
+let currentStudent = null;
+let registerQRData = "";
+let mode = "";
+
+const qr = new Html5Qrcode("reader");
+
+const books = [
+{
+bookId:"BK001",
+bookName:"JavaScript",
+status:"available"
+},
+{
+bookId:"BK002",
+bookName:"HTML CSS",
+status:"available"
+},
+{
+bookId:"BK003",
+bookName:"Python",
+status:"available"
+}
+];
+
+if(!localStorage.getItem("students")){
+localStorage.setItem("students",JSON.stringify([]));
+}
+
+if(!localStorage.getItem("history")){
+localStorage.setItem("history",JSON.stringify([]));
+}
+
+if(!localStorage.getItem("onlineUsers")){
+localStorage.setItem("onlineUsers",JSON.stringify([]));
+}
+
+renderBooks();
+renderHistory();
+renderOnlineUsers();
+updateStats();
+drawChart();
+
+function showScreen(id){
+
+document.querySelectorAll(".screen").forEach(screen=>{
+screen.classList.remove("active");
+});
+
+document.getElementById(id).classList.add("active");
+
+}
+
+function login(){
+
+const studentId =
+document.getElementById("studentId").value;
+
+const citizenId =
+document.getElementById("citizenId").value;
+
+let students =
+JSON.parse(localStorage.getItem("students"));
+
+let found =
+students.find(s=>
+s.studentId === studentId &&
+s.citizenId === citizenId
+);
+
+if(found){
+
+currentStudent = found;
+
+document.getElementById("loginInfo").innerHTML =
+`✅ ยินดีต้อนรับ ${found.name}`;
+
+setTimeout(()=>{
+showScreen("libraryScreen");
+},1000);
+
+}else{
+
+document.getElementById("loginInfo").innerHTML =
+`❌ ไม่พบข้อมูล`;
+
+}
+
+}
+
+function startRegisterQR(){
+
+const registerScanner =
+new Html5Qrcode("registerReader");
+
+registerScanner.start(
+{ facingMode:"environment" },
+{
+fps:10,
+qrbox:250
+},
+(qrMessage)=>{
+
+registerQRData = qrMessage;
+
+registerScanner.stop();
+
+document.getElementById("qrResult").innerHTML =
+`✅ สแกน QR สำเร็จ`;
+
+},
+(error)=>{}
+);
+
+}
+
+function registerStudent(){
+
+const name =
+document.getElementById("regName").value;
+
+const level =
+document.getElementById("regLevel").value;
+
+const major =
+document.getElementById("regMajor").value;
+
+const studentId =
+document.getElementById("regStudentId").value;
+
+const citizenId =
+document.getElementById("regCitizenId").value;
+
+if(
+!name ||
+!level ||
+!major ||
+!studentId ||
+!citizenId ||
+!registerQRData
+){
+
+document.getElementById("registerInfo").innerHTML =
+`❌ กรุณากรอกข้อมูลและสแกน QR`;
+
+return;
+
+}
+
+let students =
+JSON.parse(localStorage.getItem("students"));
+
+students.push({
+name,
+level,
+major,
+studentId,
+citizenId,
+qr:registerQRData,
+status:"offline"
+});
+
+localStorage.setItem(
+"students",
+JSON.stringify(students)
+);
+
+document.getElementById("registerInfo").innerHTML =
+`✅ ลงทะเบียนสำเร็จ`;
+
+}
+
+function startQR(scanMode){
+
+mode = scanMode;
+
+qr.start(
+{ facingMode:"environment" },
+{
+fps:10,
+qrbox:250
+},
+(message)=>{
+
+qr.stop();
+
+handleQR(message);
+
+},
+(error)=>{}
+);
+
+}
+
+function handleQR(data){
+
+if(mode === "loginQR"){
+loginWithQR(data);
+}
+
+if(mode === "gateScan"){
+gateScan(data);
+}
+
+if(mode === "borrowBook"){
+borrowBook(data);
+}
+
+if(mode === "returnBook"){
+returnBook(data);
+}
+
+}
+
+function loginWithQR(qrData){
+
+let students =
+JSON.parse(localStorage.getItem("students"));
+
+let found =
+students.find(s=>s.qr === qrData);
+
+if(found){
+
+currentStudent = found;
+
+showScreen("libraryScreen");
+
+}else{
+
+alert("ไม่พบข้อมูล");
+
+}
+
+}
+
+function gateScan(qrData){
+
+let students =
+JSON.parse(localStorage.getItem("students"));
+
+let onlineUsers =
+JSON.parse(localStorage.getItem("onlineUsers"));
+
+let found =
+students.find(s=>s.qr === qrData);
+
+if(!found){
+
+alert("ไม่พบข้อมูล");
+return;
+
+}
+
+let online =
+onlineUsers.find(u=>
+u.studentId === found.studentId
+);
+
+if(online){
+
+onlineUsers =
+onlineUsers.filter(u=>
+u.studentId !== found.studentId
+);
+
+found.status = "offline";
+
+saveHistory(
+found.name,
+"ออกห้องสมุด"
+);
+
+document.getElementById("gateInfo").innerHTML =
+`
+🔴 ออกจากห้องสมุด<br>
+${found.name}<br>
+${found.level} - ${found.major}
+`;
+
+}else{
+
+onlineUsers.push(found);
+
+found.status = "online";
+
+saveHistory(
+found.name,
+"เข้าห้องสมุด"
+);
+
+document.getElementById("gateInfo").innerHTML =
+`
+🟢 เข้าห้องสมุด<br>
+${found.name}<br>
+${found.level} - ${found.major}
+`;
+
+}
+
+localStorage.setItem(
+"onlineUsers",
+JSON.stringify(onlineUsers)
+);
+
+localStorage.setItem(
+"students",
+JSON.stringify(students)
+);
+
+renderOnlineUsers();
+updateStats();
+
+}
+
+function borrowBook(qrData){
+
+let found =
+books.find(b=>b.bookId === qrData);
+
+if(!found){
+alert("ไม่พบหนังสือ");
+return;
+}
+
+if(found.status === "borrowed"){
+alert("หนังสือถูกยืมแล้ว");
+return;
+}
+
+found.status = "borrowed";
+
+saveHistory(
+currentStudent.name,
+`ยืม ${found.bookName}`
+);
+
+document.getElementById("borrowInfo").innerHTML =
+`✅ ยืม ${found.bookName}`;
+
+renderBooks();
+updateStats();
+
+}
+
+function returnBook(qrData){
+
+let found =
+books.find(b=>b.bookId === qrData);
+
+if(!found){
+alert("ไม่พบหนังสือ");
+return;
+}
+
+found.status = "available";
+
+saveHistory(
+currentStudent.name,
+`คืน ${found.bookName}`
+);
+
+document.getElementById("returnInfo").innerHTML =
+`✅ คืน ${found.bookName}`;
+
+renderBooks();
+updateStats();
+
+}
+
+function saveHistory(student,action){
+
+let history =
+JSON.parse(localStorage.getItem("history"));
+
+history.unshift({
+student,
+action,
+time:new Date().toLocaleString()
+});
+
+localStorage.setItem(
+"history",
+JSON.stringify(history)
+);
+
+renderHistory();
+
+}
+
+function renderBooks(){
+
+let html = "";
+
+books.forEach(book=>{
+
+html += `
+<div class="book">
+<b>${book.bookName}</b><br>
+${book.bookId}<br>
+${book.status}
+</div>
+`;
+
+});
+
+document.getElementById("bookList").innerHTML =
+html;
+
+}
+
+function renderHistory(){
+
+let history =
+JSON.parse(localStorage.getItem("history"));
+
+let html = "";
+
+history.forEach(h=>{
+
+html += `
+<div class="history-item">
+<b>${h.student}</b><br>
+${h.action}<br>
+🕒 ${h.time}
+</div>
+`;
+
+});
+
+document.getElementById("history").innerHTML =
+html;
+
+}
+
+function renderOnlineUsers(){
+
+let onlineUsers =
+JSON.parse(localStorage.getItem("onlineUsers"));
+
+let html = "";
+
+onlineUsers.forEach(user=>{
+
+html += `
+<div class="online-user">
+🟢 ${user.name}<br>
+${user.level} - ${user.major}
+</div>
+`;
+
+});
+
+document.getElementById("onlineUsers").innerHTML =
+html;
+
+document.getElementById("onlineCount").innerText =
+onlineUsers.length;
+
+}
+
+function updateStats(){
+
+let history =
+JSON.parse(localStorage.getItem("history"));
+
+let borrow = 0;
+let returns = 0;
+
+history.forEach(h=>{
+
+if(h.action.includes("ยืม")){
+borrow++;
+}
+
+if(h.action.includes("คืน")){
+returns++;
+}
+
+});
+
+document.getElementById("borrowCount").innerText =
+borrow;
+
+document.getElementById("returnCount").innerText =
+returns;
+
+}
+
+function drawChart(){
+
+const ctx =
+document.getElementById("chart");
+
+new Chart(ctx,{
+type:'bar',
+data:{
+labels:[
+'ม.ค',
+'ก.พ',
+'มี.ค',
+'เม.ย',
+'พ.ค',
+'มิ.ย'
+],
+datasets:[{
+label:'การใช้งาน',
+data:[12,19,10,15,20,30]
+}]
+}
+});
+
+}
+
+function exportExcel(){
+
+let history =
+JSON.parse(localStorage.getItem("history"));
+
+const worksheet =
+XLSX.utils.json_to_sheet(history);
+
+const workbook =
+XLSX.utils.book_new();
+
+XLSX.utils.book_append_sheet(
+workbook,
+worksheet,
+"History"
+);
+
+XLSX.writeFile(
+workbook,
+"library-history.xlsx"
+);
+
+}
+
+function logout(){
+
+currentStudent = null;
+
+showScreen("loginScreen");
+
+}
+
+</script>
+
+</body>
+</html>
